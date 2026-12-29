@@ -1,7 +1,7 @@
 import { type FC, memo } from 'react'
 import styled from 'styled-components'
 
-import { CheckersBoard, useCheckersStore } from 'features/checkers'
+import { CheckersBoard, useCheckersRotate } from 'features/checkers'
 import { useRotate } from 'shared/store'
 
 import { HorizontalOrder } from '../HorizontalOrder'
@@ -26,8 +26,8 @@ const BoardWrapper = styled.div<IBoardWrapperProps>`
   width: 500px;
   height: 500px;
   border: 5px solid var(--border-color);
-  rotate: ${p => p.$isRotate && '-180deg'};
-  transition: ${p => p.$withAnimation && 'rotate 1s ease'};
+  rotate: ${p => (p.$isRotate ? '-180deg' : '0deg')};
+  transition: ${p => (p.$withAnimation ? 'rotate 1s ease' : 'none')};
 `
 
 interface IProps {
@@ -35,19 +35,15 @@ interface IProps {
 }
 
 export const Board: FC<IProps> = memo(({ className }) => {
-  const stepColor = useCheckersStore(state => state.stepColor)
-  const userColor = useCheckersStore(state => state.userColor)
+  const isRotate = useCheckersRotate()
   const rotate = useRotate()
-
-  const isRotate = (rotate && stepColor === 'black') || userColor === 'black'
-  const withAnimation = rotate && stepColor === 'black'
 
   return (
     <MainBoard>
       <VerticalOrder isRotate={isRotate} />
       <BoardWrapper
         $isRotate={isRotate}
-        $withAnimation={withAnimation}
+        $withAnimation={rotate}
         className={className}
       >
         <CheckersBoard />

@@ -1,6 +1,6 @@
 export * from './ui'
 export * from './store'
-export { useMoveFigure } from './lib'
+export { useMoveFigure, useCheckersRotate } from './lib'
 export {
   CheckersActionType,
   type MoveFigureResponseWebsocket,

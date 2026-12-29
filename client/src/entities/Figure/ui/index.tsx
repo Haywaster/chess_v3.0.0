@@ -15,6 +15,7 @@ interface IFigureWrapper extends Pick<IFigure, 'color'> {
   $isKilling?: boolean
   $isStain?: boolean
   $isRequired?: boolean
+  $isRotate?: boolean
 }
 
 const FigureWrapper = styled.div<IFigureWrapper>`
@@ -54,7 +55,8 @@ const FigureWrapper = styled.div<IFigureWrapper>`
   & > svg {
     width: 70%;
     height: auto;
-    transform: scale(1, -1);
+    transform: ${p =>
+      p.$isRotate ? 'rotate(180deg) scale(1, -1)' : 'scale(1, -1)'};
   }
 `
 
@@ -64,6 +66,7 @@ interface IProps extends IFigure {
   style?: CSSProperties
   isKilling?: boolean
   isRequired?: boolean
+  isRotate?: boolean
 }
 
 export const Figure: FC<IProps> = memo(props => {
@@ -75,7 +78,8 @@ export const Figure: FC<IProps> = memo(props => {
     style,
     isKilling,
     isStain,
-    isRequired
+    isRequired,
+    isRotate
   } = props
 
   const handleClick = (): void => onClick(id)
@@ -93,6 +97,7 @@ export const Figure: FC<IProps> = memo(props => {
       $isActive={activeFigure === id}
       $isKilling={isKilling}
       $isRequired={isRequired}
+      $isRotate={isRotate}
       className="svgColor"
       color={color}
       role="button"

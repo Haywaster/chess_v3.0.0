@@ -3,6 +3,7 @@ import { type CSSProperties, type FC, memo } from 'react'
 import { Cell, type ICell } from 'entities/Cell'
 import { Figure, type IFigure } from 'entities/Figure'
 
+import { useCheckersRotate } from '../../lib'
 import { useCheckersStore } from '../../store'
 
 interface IProps {
@@ -22,6 +23,8 @@ export const CheckersCell: FC<IProps> = memo(props => {
   const killingFigure = useCheckersStore(state => state.killingFigure)
   const requiredFigures = useCheckersStore(state => state.requiredFigures)
   const userColor = useCheckersStore(state => state.userColor)
+
+  const isRotate = useCheckersRotate()
 
   const getAnimatedStyles = (id: IFigure['id']): CSSProperties | undefined => {
     if (id === animatedFigure.id) {
@@ -54,6 +57,7 @@ export const CheckersCell: FC<IProps> = memo(props => {
           activeFigure={activeFigure}
           isKilling={killingFigure === figure.id}
           isRequired={requiredFigures.includes(figure.id)}
+          isRotate={isRotate}
           style={{
             cursor: userColor === figure.color ? 'pointer' : 'default',
             ...getAnimatedStyles(figure.id)
