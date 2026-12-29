@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import toast from 'react-hot-toast'
 
 import type { ICell } from 'entities/Cell'
 import { GameMode } from 'entities/Game'
@@ -35,6 +36,13 @@ export const useCellClick = (): ((id: ICell['id']) => Promise<void>) => {
 
   return useCallback(
     async (id: ICell['id']): Promise<void> => {
+      if (mode !== GameMode.OFFLINE && ws?.readyState !== WebSocket.OPEN) {
+        toast.error('Соединение с сервером потеряно. Ход невозможен.', {
+          id: 'checkers-connection-lost'
+        })
+        return
+      }
+
       if (activeFigure !== null) {
         setActiveFigure(null)
 
@@ -61,7 +69,7 @@ export const useCellClick = (): ((id: ICell['id']) => Promise<void>) => {
           for (const { startCell, finishCell, figureId } of killCoords) {
             setKillingFigure(figureId)
 
-            if (ws && mode === GameMode.COUPLE) {
+            if (ws && mode !== GameMode.OFFLINE) {
               const data: KillFigureRequestWebsocket['data'] = {
                 startCell,
                 finishCell,
@@ -88,7 +96,7 @@ export const useCellClick = (): ((id: ICell['id']) => Promise<void>) => {
             id
           })
 
-          if (ws && mode === GameMode.COUPLE) {
+          if (ws && mode !== GameMode.OFFLINE) {
             const data: MoveFigureRequestWebsocket['data'] = {
               startCell,
               finishCell
