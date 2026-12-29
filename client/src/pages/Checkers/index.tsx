@@ -116,7 +116,7 @@ export const Checkers: FC = () => {
 
           setMode(mode)
 
-          if (username && mode === GameMode.COUPLE) {
+          if (username && mode !== GameMode.OFFLINE) {
             const joinGameData: JoinGameRequestWebsocket = {
               type: CheckersActionType.JOIN_GAME,
               data: { username, id }

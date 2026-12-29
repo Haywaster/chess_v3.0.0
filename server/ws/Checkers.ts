@@ -86,6 +86,38 @@ class CheckersSocketServiceConstructor extends BoardSocketServiceConstructor {
     })
   }
 
+  async joinSingleGame(
+    ws: WebSocket,
+    game: Game & Omit<GameType, 'id'>,
+    username: string
+  ): Promise<void> {
+    const checkersGame = await this.getCheckersGameById(game.id, ws)
+    const participant = await prisma.gameParticipant.findFirst({
+      where: { gameId: game.id },
+      include: { player: true, colorParticipant: true }
+    })
+
+    if (!checkersGame || !participant?.colorParticipant) {
+      CommonWsMethods.sendError(ws, 'Game participant not found')
+      return
+    }
+
+    if (participant.player && participant.player.login !== username) {
+      CommonWsMethods.sendError(ws, 'Game participant does not match user')
+      return
+    }
+
+    await this.joinParticipant(ws, {
+      game: { ...game, maxPlayers: 1 },
+      checkersGame,
+      user: {
+        id: participant.playerId,
+        login: participant.player?.login ?? null,
+        color: participant.colorParticipant.color as IFigure['color']
+      }
+    })
+  }
+
   async joinGame(
     ws: WebSocket,
     { game, participants, currentUser }: JoinGameData

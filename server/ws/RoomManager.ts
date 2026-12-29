@@ -21,7 +21,10 @@ import { CommonWsMethods } from '../ws/Common'
 import type { Game, GameType, User } from '@prisma/client'
 
 export interface UpdateGameData {
-  user: Pick<User, 'id' | 'login'> & Pick<IFigure, 'color'>
+  user: { id: User['id'] | null; login: User['login'] | null } & Pick<
+    IFigure,
+    'color'
+  >
   game: Pick<Game, 'id' | 'status'> & Pick<GameType, 'name' | 'maxPlayers'>
   newParticipantData: object
 }
@@ -29,8 +32,8 @@ export interface UpdateGameData {
 export interface IConnectionState {
   gameId: IGeneralGame['id']
   gameType: TGameType
-  userId: User['id']
-  username: User['login']
+  userId: User['id'] | null
+  username: User['login'] | null
   checkersState?: ICheckersConnectionState
 }
 

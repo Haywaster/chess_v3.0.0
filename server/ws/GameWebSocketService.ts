@@ -9,6 +9,7 @@ import {
 } from '@game-workspace/checkers'
 import {
   GameStatus,
+  GameMode,
   GameType,
   type TGameType,
   type GameInfoRequestWebsocket
@@ -148,9 +149,26 @@ class GameWebSocketService {
   ): Promise<void> {
     const { username, id: gameId } = message
     const game = await CommonWsMethods.getGameWithGameTypeById(gameId, ws)
+
+    if (!game) {
+      return
+    }
+
+    if (game.name === GameType.CHECKERS) {
+      const checkersGame = await prisma.checkersGame.findUnique({
+        where: { gameId },
+        select: { mode: true }
+      })
+
+      if (checkersGame?.mode === GameMode.SINGLE) {
+        await CheckersSocketService.joinSingleGame(ws, game, username)
+        return
+      }
+    }
+
     const currentUser = await CommonWsMethods.getUserByLogin(username, ws)
 
-    if (!game || !currentUser) {
+    if (!currentUser) {
       return
     }
 
